@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>财富人格测试</title>
+  <style>
+    :root { --bg: #f6faf6; --panel: #ffffff; --text: #1e2a22; --muted: #6a786f; --line: #dbe8dd; --soft: #edf6ef; --accent: #6c8d71; --accent-strong: #4d6a53; --shadow: 0 16px 40px rgba(47, 73, 55, 0.08); --radius: 22px; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; background: radial-gradient(circle at top left, #f8fff8 0, #f6faf6 36%, #f2f7f3 100%); color: var(--text); min-height: 100vh; }
+    .shell { max-width: 980px; margin: 0 auto; padding: 24px 16px 56px; }
+    .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+    .hero { padding: 28px; margin-top: 20px; position: relative; }
+    .hero::after { content: ""; position: absolute; right: -60px; top: -60px; width: 180px; height: 180px; border-radius: 50%; background: linear-gradient(180deg, rgba(127,165,134,0.18), rgba(127,165,134,0.02)); }
+    h1, h2, h3, p { margin: 0; }
+    .hero h1 { font-size: clamp(28px, 5vw, 52px); line-height: 1.08; }
+    .hero .sub { margin-top: 14px; color: var(--muted); font-size: 15px; line-height: 1.75; }
+    .hero-actions { display: flex; gap: 12px; margin-top: 22px; }
+    .hero-minimal { min-height: 48vh; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 42px 20px; }
+    .hero-actions-single { justify-content: center; margin-top: 28px; }
+    button { border: 0; cursor: pointer; transition: transform .16s ease; font: inherit; }
+    button:hover { transform: translateY(-1px); }
+    button:disabled { opacity: 0.55; transform: none; cursor: not-allowed; }
+    .btn-primary { background: var(--accent-strong); color: #fff; padding: 14px 20px; border-radius: 14px; font-weight: 700; }
+    .btn-secondary { background: #fff; color: var(--accent-strong); padding: 14px 20px; border-radius: 14px; border: 1px solid var(--line); font-weight: 700; }
+    .screen { display: none; }
+    .screen.active { display: block; }
+    .test-wrap, .result-wrap { margin-top: 22px; padding: 22px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 18px; flex-wrap: wrap; }
+    .progress { flex: 1; min-width: 240px; height: 10px; background: #edf3ee; border-radius: 999px; overflow: hidden; }
+    .progress > span { display: block; width: 0; height: 100%; background: linear-gradient(90deg, #97b59c, #5b7a62); border-radius: inherit; transition: width .22s ease; }
+    .progress-text { color: var(--muted); font-size: 13px; }
+    .question-list { display: grid; gap: 16px; }
+    .question { border: 1px solid var(--line); border-radius: 18px; padding: 18px; background: linear-gradient(180deg, #ffffff, #fbfdfb); }
+    .question-meta { display: flex; justify-content: space-between; margin-bottom: 10px; color: var(--muted); font-size: 12px; }
+    .badge { padding: 6px 10px; background: var(--soft); border-radius: 999px; }
+    .question-title { font-size: 16px; line-height: 1.7; }
+    .options { display: grid; gap: 10px; margin-top: 14px; }
+    .option { display: flex; align-items: flex-start; gap: 12px; padding: 14px; border-radius: 14px; border: 1px solid var(--line); background: #fff; transition: .16s; }
+    .option:hover { border-color: #bcd0c1; background: #f8fcf9; }
+    .option input { margin-top: 3px; accent-color: var(--accent-strong); transform: scale(1.1); }
+    .option-code { font-weight: 800; color: var(--accent-strong); min-width: 22px; }
+    .actions-bottom { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 18px; }
+    .hint { color: var(--muted); font-size: 13px; }
+    .result-layout { display: grid; gap: 18px; }
+    .result-top { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 18px; align-items: stretch; }
+    .poster-box, .type-box, .analysis-box, .dim-box, .note-box { border: 1px solid var(--line); border-radius: 18px; padding: 18px; background: linear-gradient(180deg, #ffffff, #fbfdfb); }
+    .poster-box { min-height: 280px; background: radial-gradient(circle at top right, rgba(127,165,134,0.16), rgba(127,165,134,0) 40%), linear-gradient(180deg, #ffffff, #f7fbf8); }
+    .poster-caption { margin-top: 14px; color: var(--muted); font-size: 14px; }
+    .type-kicker { font-size: 12px; color: var(--accent-strong); margin-bottom: 8px; }
+    .type-name { font-size: clamp(30px, 5vw, 48px); line-height: 1.08; }
+    .type-subname { margin-top: 10px; color: var(--muted); font-size: 14px; }
+    .match { margin-top: 18px; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 10px 14px; background: var(--soft); color: var(--accent-strong); font-weight: 700; font-size: 14px; }
+    .analysis-box h3, .dim-box h3, .note-box h3 { font-size: 16px; margin-bottom: 12px; }
+    .analysis-box p { margin: 0; color: #304034; font-size: 15px; line-height: 1.9; white-space: pre-wrap; }
+    .dim-list { display: grid; gap: 12px; }
+    .dim-item { border: 1px solid var(--line); border-radius: 16px; padding: 14px; background: #fff; }
+    .dim-item-top { display: flex; justify-content: space-between; margin-bottom: 8px; }
+    .dim-item-name { font-size: 14px; font-weight: 700; }
+    .dim-item-score { color: var(--accent-strong); font-weight: 800; font-size: 14px; }
+    .dim-item p { margin: 0; color: var(--muted); font-size: 13px; }
+    .result-actions { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 22px; }
+    .result-image { width: 100%; max-height: 300px; object-fit: contain; border-radius: 12px; }
+    @media (max-width: 860px) { .result-top { grid-template-columns: 1fr; } }
+    @media (max-width: 600px) { .shell { padding: 14px 12px 42px; } .hero, .test-wrap, .result-wrap { padding: 16px; } .hero h1 { font-size: 32px; } }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <section id="intro" class="screen active">
+      <div class="hero card hero-minimal">
+        <h1>财富人格测试</h1>
+        <p class="sub">40道题，精准测出你的财富人格</p>
+        <div class="hero-actions hero-actions-single">
+          <button id="startBtn" class="btn-primary">开始测试</button>
+        </div>
+        <div style="padding-top: 2rem; display: flex; flex-direction: column; font-size: 14px; color: var(--muted);">
+          <span>作者：龙虾佬</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="test" class="screen">
+      <div class="test-wrap card">
+        <div class="topbar">
+          <div class="progress"><span id="progressBar"></span></div>
+          <div class="progress-text" id="progressText">0 / 40</div>
+        </div>
+        <div id="questionList" class="question-list"></div>
+        <div class="actions-bottom">
+          <div class="hint" id="testHint">全选完才会放行</div>
+          <div style="display:flex; gap:12px; flex-wrap:wrap;">
+            <button id="backIntroBtn" class="btn-secondary">返回</button>
+            <button id="submitBtn" class="btn-primary" disabled="">看结果</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="result" class="screen">
+      <div class="result-wrap card">
+        <div class="result-layout">
+          <div class="result-top">
+            <div class="poster-box">
+              <img id="resultImage" class="result-image" src="" alt="人格图片" />
+              <div id="posterCaption" class="poster-caption"></div>
+            </div>
+            <div class="type-box">
+              <div class="type-kicker">你的财富人格</div>
+              <div class="type-name" id="resultTypeName">...</div>
+              <div class="match" id="matchBadge">匹配度...</div>
+              <div class="type-subname" id="resultTypeSub"></div>
+            </div>
+          </div>
+          <div class="analysis-box">
+            <h3>人格解读</h3>
+            <p id="resultDesc"></p>
+          </div>
+          <div class="dim-box">
+            <h3>五维分析</h3>
+            <div id="dimList" class="dim-list"></div>
+          </div>
+          <div class="note-box">
+            <h3>友情提示</h3>
+            <p>本测试仅供娱乐，请勿作为投资决策依据</p>
+          </div>
+        </div>
+        <div class="result-actions">
+          <div style="display:flex; gap:12px; flex-wrap:wrap;">
+            <button id="restartBtn" class="btn-secondary">重新测试</button>
+            <button id="toTopBtn" class="btn-primary">回首页</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const dimensionMeta = { C1: { name: '消费观' }, C2: { name: '理财力' }, C3: { name: '风险偏' }, C4: { name: '收入源' }, C5: { name: '金钱观' } };
+    const dimensionOrder = ['C1', 'C2', 'C3', 'C4', 'C5'];
+
+    // 40道题（每维度8题）- 分值严格对应 0-3分
+    const questions = [
+      // C1 消费观（8题）- 0分=乱花钱月光, 3分=极致省钱
+      { id: 'q1', dim: 'C1', text: '发工资当天晚上，你会？', options: [{ label: '立刻打开购物车，把之前收藏的全清了，月光才开心', value: 0 }, { label: '正常花，该买啥买啥，不亏待自己', value: 1 }, { label: '存一半，另一半当零花钱，花起来精打细算', value: 2 }, { label: '看都不看钱一眼，直接全部存一年定期', value: 3 }] },
+      { id: 'q2', dim: 'C1', text: '在商场看到一件很喜欢的大衣，3000块，你会？', options: [{ label: '喜欢就买！人生苦短，及时行乐', value: 0 }, { label: '咬咬牙买了，就当是给自己的奖励', value: 1 }, { label: '等打折，如果双十一降价再买', value: 2 }, { label: '嫌贵，直接走人，或者网上找同款替代', value: 3 }] },
+      { id: 'q3', dim: 'C1', text: '和朋友聚餐聚会，通常谁买单？', options: [{ label: '我抢着买单！朋友们都叫我款爷', value: 0 }, { label: 'AA制，大家平分，或者轮流请', value: 1 }, { label: '哭穷，每次少给一点，或者装醉', value: 2 }, { label: '能不去就不去，去了也找借口不给钱', value: 3 }] },
+      { id: 'q4', dim: 'C1', text: '双十一、双十二这种购物节，你通常？', options: [{ label: '疯狂加购物车，熬到凌晨抢秒杀，买到停不下来', value: 0 }, { label: '买一些平时看中的，但会控制预算', value: 1 }, { label: '少买几件，就买真正需要的，打折才下手', value: 2 }, { label: '啥都不买，购物节跟我无关，甚至关闭购物APP', value: 3 }] },
+      { id: 'q5', dim: 'C1', text: '朋友向你借5000块钱急用，你会？', options: [{ label: '二话不说马上转，借朋友要仗义', value: 0 }, { label: '考虑一下，借2000表示心意', value: 1 }, { label: '哭穷，说自己也没钱，只借500', value: 2 }, { label: '一分钱不借，找各种理由拒绝', value: 3 }] },
+      { id: 'q6', dim: 'C1', text: '日常买杯奶茶/咖啡，你会选择？', options: [{ label: '30多块的星巴克喜茶天天喝，开心最重要', value: 0 }, { label: '10-20块的瑞幸库迪，偶尔来一杯', value: 1 }, { label: '用完优惠券再买，或者等到店活动', value: 2 }, { label: '不喝奶茶，白开水最健康省钱', value: 3 }] },
+      { id: 'q7', dim: 'C1', text: '出门旅行住酒店，你会选？', options: [{ label: '五星级豪华酒店，必须住得好', value: 0 }, { label: '三四星级，舒适干净就行', value: 1 }, { label: '经济型酒店或者民宿，省钱但要干净', value: 2 }, { label: '青旅床位，或者住朋友家，旅行不花钱', value: 3 }] },
+      { id: 'q8', dim: 'C1', text: '你买日用品的主要渠道是？', options: [{ label: '看到喜欢就买，不看价格', value: 0 }, { label: '正常超市或电商app购买', value: 1 }, { label: '等双十一618囤货，或者找平替', value: 2 }, { label: '只买促销的，或者用积分换', value: 3 }] },
+      
+      // C2 理财力（8题）- 0分=不懂乱投, 3分=稳健专业
+      { id: 'q9', dim: 'C2', text: '你目前主要的理财方式是？', options: [{ label: '虚拟币、空气币梭哈，搏一搏单车变摩托', value: 0 }, { label: '全部放余额宝，安全第一不敢乱投资', value: 1 }, { label: '基金、股票、理财都买一点，分散风险', value: 2 }, { label: '只买国债和定期存款，绝对不碰高风险', value: 3 }] },
+      { id: 'q10', dim: 'C2', text: '买的基金亏了20%，你会？', options: [{ label: '加仓！越跌越买，摊低成本等反弹', value: 0 }, { label: '持有不动，相信总会回本', value: 1 }, { label: '卸载软件眼不见为净，不看了', value: 2 }, { label: '割肉止损，马上卖出再也不碰', value: 3 }] },
+      { id: 'q11', dim: 'C2', text: '有人告诉你有"内部消息"，某只股票肯定涨，你会？', options: [{ label: '立刻梭哈全部买入，错过这村没这店', value: 0 }, { label: '先小仓位买一点试试水', value: 1 }, { label: '查查基本面和公司财报再决定', value: 2 }, { label: '肯定是骗子，直接举报或拉黑', value: 3 }] },
+      { id: 'q12', dim: 'C2', text: '你对投资理财的了解程度？', options: [{ label: '梭哈靠运气，买啥都是凭感觉', value: 0 }, { label: '不太懂，经常听别人推荐跟着买', value: 1 }, { label: '有一定了解，会看基金股票基本面', value: 2 }, { label: '很专业，只买自己深入研究过的', value: 3 }] },
+      { id: 'q13', dim: 'C2', text: '利率下调消息发布后，你会？', options: [{ label: '赶紧去借钱投资，利率低是机会', value: 0 }, { label: '关我啥事，又不影响我存钱', value: 1 }, { label: '考虑调整资产配置，增配债券', value: 2 }, { label: '马上买长期国债锁定利率', value: 3 }] },
+      { id: 'q14', dim: 'C2', text: '有5万块闲置资金，你会？', options: [{ label: '全部买虚拟币，等翻10倍', value: 0 }, { label: '分散投资，一半基金一半存款', value: 1 }, { label: '存定期，或者买国债', value: 2 }, { label: '只买国债，其他都不碰', value: 3 }] },
+      { id: 'q15', dim: 'C2', text: '有人推荐你买某个理财产品，你会？', options: [{ label: '马上买，收益率高最重要', value: 0 }, { label: '问问收益和期限，合适就买', value: 1 }, { label: '查一下这个理财产品的资质和风险', value: 2 }, { label: '直接拒绝，不了解的不碰', value: 3 }] },
+      { id: 'q16', dim: 'C2', text: '理财亏了钱，你的反应是？', options: [{ label: '再投钱进去，亏了要翻本', value: 0 }, { label: '放着不管，等回本再说', value: 1 }, { label: '认赔止损，卖掉及时止损', value: 2 }, { label: '再也不碰理财了，只存钱', value: 3 }] },
+      
+      // C3 风险偏（8题）- 0分=激进梭哈, 3分=极度保守
+      { id: 'q17', dim: 'C3', text: '有10万闲钱，你会怎么投资？', options: [{ label: '全仓梭哈一只币或一只股票', value: 0 }, { label: '一半买股票基金，一半存固收', value: 1 }, { label: '一半国债，一半活期存款', value: 2 }, { label: '全部存定期，一分风险都不冒', value: 3 }] },
+      { id: 'q18', dim: 'C3', text: '你能接受的亏损极限是？', options: [{ label: '亏光也无所谓，大不了从头再来', value: 0 }, { label: '亏30%可以接受，再多就受不了', value: 1 }, { label: '亏10%就肉疼，5%就睡不着', value: 2 }, { label: '最多亏1%，超过就恐慌', value: 3 }] },
+      { id: 'q19', dim: 'C3', text: '有人告诉你有个"稳赚不赔"的投资，你会？', options: [{ label: '倾家荡产也要投，这是财富机会', value: 0 }, { label: '先投1万试试水', value: 1 }, { label: '理性分析是不是庞氏骗局', value: 2 }, { label: '天上不会掉馅饼，直接不信', value: 3 }] },
+      { id: 'q20', dim: 'C3', text: '股票亏了50%，你会？', options: [{ label: '加仓抄底，越跌越买', value: 0 }, { label: '装死不看，等回本', value: 1 }, { label: '割肉卖出，永远不碰股票', value: 2 }, { label: '删除软件，股市是骗局', value: 3 }] },
+      { id: 'q21', dim: 'C3', text: '朋友拉你一起做副业，需要投2万块，你会？', options: [{ label: '投！搏一搏单车变摩托', value: 0 }, { label: '先考察考察项目再决定', value: 1 }, { label: '打工是不可能打工的', value: 2 }, { label: '拒绝，之前被坑过再也不信', value: 3 }] },
+      { id: 'q22', dim: 'C3', text: '听说某个虚拟币涨了10倍，你会？', options: [{ label: '立刻梭哈入场，错过后悔一生', value: 0 }, { label: '小仓位买一点试试', value: 1 }, { label: '看看就好，不懂不碰', value: 2 }, { label: '庄家镰刀来了，快跑', value: 3 }] },
+      { id: 'q23', dim: 'C3', text: '你会借钱来投资吗？', options: [{ label: '必须加杠杆，借钱也要投', value: 0 }, { label: '可以借一点，但不会太多', value: 1 }, { label: '绝不借钱投资，风险太大', value: 2 }, { label: '借钱投资是傻子的行为', value: 3 }] },
+      { id: 'q24', dim: 'C3', text: '遇到市场大跌(比如股灾)，你会？', options: [{ label: '这是机会，满仓干进去', value: 0 }, { label: '少量加仓，摊低成本', value: 1 }, { label: '观望不动，等稳定再说', value: 2 }, { label: '全部清仓，永久退出', value: 3 }] },
+      
+      // C4 收入源（8题）- 0分=单一工资, 3分=多元被动
+      { id: 'q25', dim: 'C4', text: '你的主要收入来源是？', options: [{ label: '只有一份工资，打工仔', value: 0 }, { label: '工资+一份副业', value: 1 }, { label: '工资+理财+收租等多渠道', value: 2 }, { label: '自由职业，多元化收入', value: 1 }] },
+      { id: 'q26', dim: 'C4', text: '你每月收入的储蓄率是？', options: [{ label: '0%，月光族花光光', value: 0 }, { label: '10%-30%，花剩下的才存', value: 1 }, { label: '50%，存一半花一半', value: 2 }, { label: '80%以上，花不完根本花不完', value: 3 }] },
+      { id: 'q27', dim: 'C4', text: '如果你突然失业了，你会？', options: [{ label: '慌得一批，立刻投简历', value: 0 }, { label: '靠副业和存款撑半年再找工作', value: 1 }, { label: '完全不慌，工作随便找', value: 2 }, { label: '怕啥，利息收入够活', value: 3 }] },
+      { id: 'q28', dim: 'C4', text: '你有几份收入来源？', options: [{ label: '只有1份工资，打工仔', value: 0 }, { label: '2份，正职+副业', value: 1 }, { label: '3份以上，斜杠青年', value: 2 }, { label: '4份以上，基本自由职业', value: 2 }] },
+      { id: 'q29', dim: 'C4', text: '你会主动做副业吗？', options: [{ label: '不会，太累了只想躺平', value: 0 }, { label: '想过但一直沒行动', value: 1 }, { label: '正在做，收入快超过主业', value: 2 }, { label: '同时做好几个副业', value: 3 }] },
+      { id: 'q30', dim: 'C4', text: '你有计算过自己的时薪吗？', options: [{ label: '没算过，每个月发工资就行', value: 0 }, { label: '算过，大概时薪100块左右', value: 1 }, { label: '算过，副业时薪已超过主业', value: 2 }, { label: '副业时薪是主业的3倍以上', value: 3 }] },
+      { id: 'q31', dim: 'C4', text: '你有被动收入吗？', options: [{ label: '没有，都是主动赚的', value: 0 }, { label: '有少量理财收益', value: 1 }, { label: '被动收入能覆盖零花', value: 2 }, { label: '被动收入覆盖全部支出', value: 3 }] },
+      { id: 'q32', dim: 'C4', text: '你有退休规划吗？', options: [{ label: '没想过，活在当下', value: 0 }, { label: '有社保，应该够用', value: 1 }, { label: '在存钱养老，存了不少', value: 2 }, { label: '有FIRE计划，被动收入覆盖支出', value: 3 }] },
+      
+      // C5 金钱观（8题）- 0分=及时行乐, 3分=存钱上瘾
+      { id: 'q33', dim: 'C5', text: '你觉得钱最重要的是给你带来什么？', options: [{ label: '快乐，花钱买开心最重要', value: 0 }, { label: '自由，有钱才能做想做的事', value: 1 }, { label: '安全感，有钱心里才踏实', value: 2 }, { label: '权力，有钱能使鬼推磨', value: 1 }] },
+      { id: 'q34', dim: 'C5', text: '花钱买开心这件事，你认为？', options: [{ label: '必须花！千金难买我乐意', value: 0 }, { label: '偶尔可以，开心最重要', value: 1 }, { label: '不影响存钱的前提下可以', value: 2 }, { label: '没必要，存钱才快乐', value: 3 }] },
+      { id: 'q35', dim: 'C5', text: '你存钱的主要目的是？', options: [{ label: '花完拉倒，存什么存', value: 0 }, { label: '买房买车，或者养老', value: 1 }, { label: '应急备用金，以备不时之需', value: 2 }, { label: '不知道就是想存，看到数字增长开心', value: 3 }] },
+      { id: 'q36', dim: 'C5', text: '看到朋友在朋友圈炫富（晒车晒包），你会？', options: [{ label: '酸了，我也想要，焦虑', value: 0 }, { label: '虚心请教致富经', value: 1 }, { label: '看看就行，不影响自己', value: 2 }, { label: '关我屁事，各有各命', value: 3 }] },
+      { id: 'q37', dim: 'C5', text: '你的消费信念是？', options: [{ label: '钱是花出来的，不花怎么赚', value: 0 }, { label: '钱是赚出来的，会花才会赚', value: 1 }, { label: '钱是省出来的，花起来容易赚起来难', value: 3 }, { label: '钱是用来投资的，让钱生钱', value: 2 }] },
+      { id: 'q38', dim: 'C5', text: '对你来说，财富自由意味着？', options: [{ label: '有很多钱可以花', value: 0 }, { label: '不用工作也有钱花', value: 1 }, { label: '时间自由，想不干什么就不干什么', value: 1 }, { label: '被动收入能覆盖所有支出', value: 2 }] },
+      { id: 'q39', dim: 'C5', text: '你工作主要是为了？', options: [{ label: '赚钱花，不工作没钱花', value: 0 }, { label: '赚更多钱，过上更好的生活', value: 1 }, { label: '赚够退休，不再工作', value: 2 }, { label: '实现自我价值', value: 1 }] },
+      { id: 'q40', dim: 'C5', text: '你的人生追求是？', options: [{ label: '及时行乐，活在当下', value: 0 }, { label: '赚大钱，过上富裕生活', value: 1 }, { label: '财务安全，不愁吃穿', value: 2 }, { label: '财富自由，时间自由', value: 1 }] }
+    ];
+
+    // 10种人格库
+    const TYPE_LIBRARY = {
+      'BROKE': { code: 'BROKE', cn: '穷鬼', intro: '穷得清新脱俗', desc: '恭喜您测出了传说中的"月光族进阶版"——穷鬼。发工资第一天：富二代；发工资第三天：丐帮弟子。你的花钱逻辑简单粗暴：工资是用来花的，不花难道留着下蛋？月底一看账单，发现自己买的东西全是"刚需"。每个月都在上演同一场戏：赚钱→花钱→借钱→还钱→赚钱。没关系，开心最重要！' },
+      'BIGSpending': { code: 'BIGSpending', cn: '散财童子', intro: '千金散去还复来', desc: '您就是"今朝有酒今朝醉"的代言人！钱是什么？钱是王八蛋，花了再赚。今天不花，明天可能就贬值了。喜欢就买，犹豫就买，不犹豫也买。存款是什么？能吃吗？人生苦短，及时行乐。你的座右铭：钱是赚出来的，不是省出来的。' },
+      'CouponKing': { code: 'CouponKing', cn: '抠王', intro: '羊毛党大队长', desc: '您就是优惠券界的王者，薅羊毛界的传奇！双十一别人在剁手，您在算账；别人在买买买，您在凑满减。30块的奶茶您嫌贵，但用完满减券省下2.88块能开心一整天。您的人生乐趣不在花钱，而在省钱——仿佛省下来的钱都是赚到的。' },
+      'Hoarder': { code: 'Hoarder', cn: '守财奴', intro: '钱是安全感', desc: '您就是"守财奴"转世，存款数字是您唯一的快乐源泉。在您看来，世界上只有两种人：一种是有存款的，一种是即将有存款的。您省钱的境界已经到了化境——出门不带钱包，购物只买促销，工资到账先存定期再看余额。' },
+      'MoneyWizard': { code: 'MoneyWizard', cn: '理财高手', intro: '钱生钱达人', desc: '恭喜您！您就是传说中的"理财高手"！基金股票ETF、可转债，您样样精通；K线图均线您看得比工资条还熟；别人亏钱您赚钱，别人赚钱您赚更多钱。您的理财收益偶尔能覆盖零花，偶尔能覆盖午饭。理财虐我千百遍，我待理财如初恋。' },
+      'Bagholder': { code: 'Bagholder', cn: '韭菜', intro: '股市反向指标', desc: '您就是A股市场最靓的仔——韭菜！您买入的股票，永远在买入后下跌；您卖出的股票，永远在卖出后涨停。您就是传说中的"庄家对手盘"：只要您买，庄家就卖；只要您卖，庄家就买。股市有句名言：只要我不卖，就不算亏——虽然您已经亏了50%。' },
+      'ALLIN': { code: 'ALLIN', cn: '梭哈侠', intro: '梭哈是一种态度', desc: '您就是"梭哈侠"！在您的人生字典里，没有"仓位管理"这个词，只有"干"和"再干"。您的人生信条简单粗暴：赢了会所嫩模，输了下海干活。您把所有钱都押上去的那天，感觉自己就是赌神在世。您经常在"暴富"和"暴穷"之间反复横跳。' },
+      'Whale': { code: 'Whale', cn: '氪金大佬', intro: '为爱好付费', desc: '您就是传说中的"氪金大佬"！别人省钱买房，您省钱买手办；别人存钱养老，您存钱买皮肤；别人投资基金，您投资游戏。在您的世界里，没有值不值，只有喜不喜欢。虽然您的存款永远只有四位数，但您的快乐永远拉到满分。' },
+      'QuietQuitter': { code: 'QuietQuitter', cn: '躺平族', intro: '无欲则刚', desc: '您就是"躺平族"的代言人！这个内卷的世界对您来说太累了，您选择最优雅的姿势——躺下。不追求升职加薪，不追求买房买车，您的追求是：活着就好。您的座右铭：只要我足够躺平，就没有任何内卷可以伤害我。' },
+      'WealthLord': { code: 'WealthLord', cn: '财富王者', intro: '真正的自由', desc: '恭喜您！您就是传说中的"财富王者"！您已经完成了从"为钱工作"到"钱为您工作"的终极进化。您的被动收入早就覆盖了日常支出，您的时间完全由自己支配。别人还在为工资加班，您已经在考虑明天去哪个国家旅游。您就是传说中的"FIRE"！' }
+    };
+
+    // 10种人格向量 [C1消费,C2理财,C3风险,C4收入,C5观念] - 0-3分
+    const TYPE_PATTERNS = [
+      { code: 'BROKE', pattern: [0,0,1,0,0] },
+      { code: 'BIGSpending', pattern: [0,0,0,1,0] },
+      { code: 'CouponKing', pattern: [3,1,2,1,3] },
+      { code: 'Hoarder', pattern: [3,2,3,1,3] },
+      { code: 'MoneyWizard', pattern: [1,3,1,2,1] },
+      { code: 'Bagholder', pattern: [1,0,0,1,0] },
+      { code: 'ALLIN', pattern: [0,0,0,0,0] },
+      { code: 'Whale', pattern: [0,1,1,1,0] },
+      { code: 'QuietQuitter', pattern: [2,1,2,0,3] },
+      { code: 'WealthLord', pattern: [1,3,1,3,3] }
+    ];
+
+    const DIM_EXPLANATIONS = {
+      C1: { 0: '月光族，花钱无节制', 1: '正常消费者,量入为出', 2: '较节俭，能省则省', 3: '极致省钱，每分必省' },
+      C2: { 0: '理财小白，只知道存钱', 1: '有基础理财知识', 2: '理财经验较丰富', 3: '理财达人，专业级' },
+      C3: { 0: '激进冒险梭哈党', 1: '平衡型，能承受适度风险', 2: '偏保守，注意风险控制', 3: '极度保守，厌恶风险' },
+      C4: { 0: '工资是唯一收入来源', 1: '有副业斜杠青年', 2: '收入结构较丰富', 3: '多元收入，快实现FIRE' },
+      C5: { 0: '及时行乐，千金散尽', 1: '赚花平衡，注重自由', 2: '存储优先，追求安全感', 3: '存钱上瘾，存款是快乐源泉' }
+    };
+
+    const app = { answers: {} };
+    const screens = { intro: document.getElementById('intro'), test: document.getElementById('test'), result: document.getElementById('result') };
+    const questionList = document.getElementById('questionList');
+    const progressBar = document.getElementById('progressBar');
+    const progressText = document.getElementById('progressText');
+    const submitBtn = document.getElementById('submitBtn');
+    const testHint = document.getElementById('testHint');
+
+    function showScreen(name) {
+      Object.entries(screens).forEach(([key, el]) => el.classList.toggle('active', key === name));
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderQuestions() {
+      questionList.innerHTML = '';
+      questions.forEach((q, index) => {
+        const card = document.createElement('article');
+        card.className = 'question';
+        card.innerHTML = `
+          <div class="question-meta">
+            <div class="badge">第 ${index + 1} / 40 题</div>
+            <div>${dimensionMeta[q.dim].name}</div>
+          </div>
+          <div class="question-title">${q.text}</div>
+          <div class="options">
+            ${q.options.map((opt, i) => {
+              const code = ['A', 'B', 'C', 'D'][i];
+              const checked = app.answers[q.id] === opt.value ? 'checked' : '';
+              return `<label class="option"><input type="radio" name="${q.id}" value="${opt.value}" ${checked} /><div class="option-code">${code}</div><div>${opt.label}</div></label>`;
+            }).join('')}
+          </div>
+        `;
+        questionList.appendChild(card);
+      });
+
+      questionList.querySelectorAll('input[type="radio"]').forEach(input => {
+        input.addEventListener('change', (e) => {
+          app.answers[e.target.name] = Number(e.target.value);
+          updateProgress();
+        });
+      });
+      updateProgress();
+    }
+
+    function updateProgress() {
+      const done = Object.keys(app.answers).length;
+      const total = questions.length;
+      const percent = total ? (done / total) * 100 : 0;
+      progressBar.style.width = `${percent}%`;
+      progressText.textContent = `${done} / ${total}`;
+      const complete = done === total && total > 0;
+      submitBtn.disabled = !complete;
+      testHint.textContent = complete ? '可以看结果了！' : '全选完才能看结果';
+    }
+
+    function computeResult() {
+      const rawScores = { C1: 0, C2: 0, C3: 0, C4: 0, C5: 0 };
+      const levels = {};
+
+      questions.forEach(q => {
+        if (app.answers[q.id] !== undefined) rawScores[q.dim] += app.answers[q.id];
+      });
+
+      // 转换为0-3等级 (每维度8题×3分=24分满分)
+      Object.entries(rawScores).forEach(([dim, score]) => {
+        if (score <= 8) levels[dim] = 0;
+        else if (score <= 14) levels[dim] = 1;
+        else if (score <= 20) levels[dim] = 2;
+        else levels[dim] = 3;
+      });
+
+      const userVector = [levels.C1 || 0, levels.C2 || 0, levels.C3 || 0, levels.C4 || 0, levels.C5 || 0];
+
+      const ranked = TYPE_PATTERNS.map(type => {
+        let distance = 0;
+        for (let i = 0; i < 5; i++) distance += Math.abs(userVector[i] - type.pattern[i]);
+        const similarity = Math.max(0, Math.round((1 - distance / 15) * 100));
+        return { ...type, ...TYPE_LIBRARY[type.code], distance, similarity };
+      }).sort((a, b) => a.distance - b.distance);
+
+      return { rawScores, levels, ranked, best: ranked[0] };
+    }
+
+    function renderDimList(result) {
+      const dimList = document.getElementById('dimList');
+      dimList.innerHTML = dimensionOrder.map(dim => {
+        const score = result.rawScores[dim];
+        const level = result.levels[dim] || 0;
+        const levelText = ['月光型', '平衡型', '节俭型', '极致节俭'][level] || '综合型';
+        const explanation = DIM_EXPLANATIONS[dim][level] || '综合型';
+        return `<div class="dim-item"><div class="dim-item-top"><div class="dim-item-name">${dimensionMeta[dim].name}</div><div class="dim-item-score">${levelText} · ${score}分</div></div><p>${explanation}</p></div>`;
+      }).join('');
+    }
+
+    function renderResult() {
+      const result = computeResult();
+      const type = result.best;
+      document.getElementById('resultTypeName').textContent = type.code + '（' + type.cn + '）';
+      document.getElementById('matchBadge').textContent = '匹配度 ' + type.similarity + '%';
+      document.getElementById('resultTypeSub').textContent = type.intro;
+      document.getElementById('resultDesc').textContent = type.desc;
+      document.getElementById('posterCaption').textContent = type.intro;
+      // 设置图片（外部文件）
+      const imgCode = type.code.toLowerCase();
+      document.getElementById('resultImage').src = './image/' + imgCode + '.png';
+      renderDimList(result);
+      showScreen('result');
+    }
+
+    function startTest() { app.answers = {}; renderQuestions(); showScreen('test'); }
+    document.getElementById('startBtn').addEventListener('click', startTest);
+    document.getElementById('backIntroBtn').addEventListener('click', () => showScreen('intro'));
+    document.getElementById('submitBtn').addEventListener('click', renderResult);
+    document.getElementById('restartBtn').addEventListener('click', startTest);
+    document.getElementById('toTopBtn').addEventListener('click', () => showScreen('intro'));
+  </script>
+</body>
+</html>
